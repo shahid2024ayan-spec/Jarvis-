@@ -19,7 +19,7 @@ import java.util.Date
  */
 class LocalCommandRouter(private val context: Context) {
     fun handle(raw: String): String? {
-        val command = raw.trim().lowercase()
+        val command = WakePhraseNormalizer.normalize(raw)
         if (command.isEmpty()) return null
 
         StudyModeHelper.response(raw)?.let { return it }
