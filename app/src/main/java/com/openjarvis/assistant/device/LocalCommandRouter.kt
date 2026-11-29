@@ -59,7 +59,7 @@ class LocalCommandRouter(private val context: Context) {
             return launch(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), "Location settings open kar raha hoon.")
         }
         if (command.contains("notification settings") || command.contains("notifications settings") || command.contains("notification kholo")) {
-            return launch(Intent(Settings.ACTION_NOTIFICATION_SETTINGS), "Notification settings open kar raha hoon.")
+            return launch(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS), "Notification settings open kar raha hoon.")
         }
         if (command.contains("app settings") || command.contains("applications settings") || command.contains("apps ki setting")) {
             return launch(Intent(Settings.ACTION_APPLICATION_SETTINGS), "Installed apps settings open kar raha hoon.")
