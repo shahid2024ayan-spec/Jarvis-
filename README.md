@@ -14,6 +14,9 @@ An Android-native personal assistant project built with Kotlin and Jetpack Compo
 - Notification listener requiring the user to grant Android Notification Access. Current implementation records notification count, package name and timestamp only; it intentionally does not persist notification text.
 - GitHub Actions Android CI runs unit tests and assembles a debug APK artifact.
 
+
+- One-shot wake-phrase normalization: commands prefixed with phrases such as `Hey Jarvis`, `Okay Jarvis`, or `Jarvis` are normalized before offline routing. This helps when the user manually starts speech recognition; it is not an always-listening wake-word engine.
+
 ## Feature status — not all requested Jarvis capabilities are finished
 
 The following are **not yet implemented as production-ready modules**: always-on offline “Hey Jarvis” wake-word detection; persistent background voice assistant; true multi-provider profile management/model switching; screen capture and OCR; floating overlay; notification summarization/intelligence beyond metadata; permission-aware deep app control; smart automation routines; offline conversational model; study/PDF/document reader; web research and daily briefing; calendar/reminder sync; Termux/Python/Node integration; GitHub coding agent/APK builder; multi-agent/MCP/skills; biometric app lock and a complete security settings screen.
