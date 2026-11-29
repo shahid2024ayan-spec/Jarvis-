@@ -45,6 +45,7 @@ import com.openjarvis.assistant.ai.OpenAiCompatibleClient
 import com.openjarvis.assistant.device.LocalCommandRouter
 import com.openjarvis.assistant.security.EncryptedSettings
 import com.openjarvis.assistant.security.ProviderSettings
+import com.openjarvis.assistant.security.NamedProviderSettings
 import com.openjarvis.assistant.security.StoredChatMessage
 import com.openjarvis.assistant.notifications.NotificationIntelligenceScreen
 import com.openjarvis.assistant.voice.SpeechController
@@ -71,6 +72,20 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
             model = model,
             onModel = { model = it },
             status = setupStatus,
+            profiles = secureSettings.loadProviderProfiles(),
+            onSaveProfile = { profileName ->
+                runCatching { secureSettings.saveNamedProvider(profileName, ProviderSettings(baseUrl, apiKey, model)) }
+                    .onSuccess { setupStatus = "Encrypted profile saved: $profileName" }
+                    .onFailure { setupStatus = "Profile save failed: ${it.message}" }
+            },
+            onSelectProfile = { profile ->
+                baseUrl = profile.provider.baseUrl
+                apiKey = profile.provider.apiKey
+                model = profile.provider.model
+                runCatching { secureSettings.saveProvider(baseUrl, apiKey, model) }
+                    .onSuccess { setupStatus = "Profile activated: ${profile.name}" }
+                    .onFailure { setupStatus = "Activation failed: ${it.message}" }
+            },
             onSave = {
                 if (baseUrl.isBlank() || apiKey.isBlank() || model.isBlank()) {
                     setupStatus = "Fill in the endpoint, API key and model name."
@@ -212,9 +227,13 @@ private fun ProviderSetup(
     model: String,
     onModel: (String) -> Unit,
     status: String,
+    profiles: List<NamedProviderSettings>,
+    onSaveProfile: (String) -> Unit,
+    onSelectProfile: (NamedProviderSettings) -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit
 ) {
+    var profileName by remember { mutableStateOf("") }
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080D18)) {
         Column(
             modifier = Modifier.fillMaxSize().padding(20.dp),
@@ -232,7 +251,17 @@ private fun ProviderSetup(
             )
             OutlinedTextField(model, onModel, modifier = Modifier.fillMaxWidth(), label = { Text("Model ID") }, singleLine = true)
             Text(status, color = Color(0xFF8EDDB5), fontSize = 12.sp)
-            Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Save securely") }
+            Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Save active provider") }
+            OutlinedTextField(profileName, { profileName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Profile name (e.g. OpenAI / Gemini)") }, singleLine = true)
+            Button(onClick = { onSaveProfile(profileName.trim()); profileName = "" }, enabled = profileName.isNotBlank() && apiKey.isNotBlank() && baseUrl.isNotBlank() && model.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Save encrypted profile") }
+            if (profiles.isNotEmpty()) {
+                Text("SAVED PROVIDERS", color = Color(0xFF62D9FF), fontWeight = FontWeight.Bold)
+                profiles.forEach { profile ->
+                    Button(onClick = { onSelectProfile(profile) }, modifier = Modifier.fillMaxWidth()) {
+                        Text("${profile.name} • ${profile.provider.model}")
+                    }
+                }
+            }
             Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Back") }
             Text("Never paste your API key into chat or commit it to GitHub.", color = Color(0xFF8EA6C2), fontSize = 12.sp)
         }
