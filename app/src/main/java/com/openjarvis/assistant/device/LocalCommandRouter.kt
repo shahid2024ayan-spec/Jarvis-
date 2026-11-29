@@ -23,7 +23,7 @@ class LocalCommandRouter(private val context: Context) {
         if (command.isEmpty()) return null
 
         if (command in setOf("help", "what can you do", "jarvis help", "madad", "jarvis kya kar sakta hai")) {
-            return "Offline: time/waqt, date/tareekh, battery, phone info, settings, Wi-Fi/Bluetooth settings, camera, calendar/event form, browser, Maps search, YouTube, WhatsApp, Gmail. Sensitive actions always require your confirmation."
+            return "Offline: time/waqt, date/tareekh, battery, phone info, settings, Wi-Fi/Bluetooth, display, sound, location and notification settings, camera, calendar/event form, browser, Maps search, YouTube, WhatsApp, Gmail. Sensitive actions always require your confirmation."
         }
         if (command.contains("battery") || command.contains("charge") || command.contains("charging")) {
             val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
@@ -48,6 +48,21 @@ class LocalCommandRouter(private val context: Context) {
         }
         if (command.contains("bluetooth settings") || command.contains("bluetooth kholo") || command.contains("bluetooth setting")) {
             return launch(Intent(Settings.ACTION_BLUETOOTH_SETTINGS), "Bluetooth settings open kar raha hoon.")
+        }
+        if (command.contains("display settings") || command.contains("brightness settings") || command.contains("screen setting") || command.contains("brightness kholo") || command.contains("screen ki setting")) {
+            return launch(Intent(Settings.ACTION_DISPLAY_SETTINGS), "Display settings open kar raha hoon. Brightness aap adjust kar sakte hain.")
+        }
+        if (command.contains("sound settings") || command.contains("volume settings") || command.contains("ringer settings") || command.contains("awaz ki setting") || command.contains("sound kholo")) {
+            return launch(Intent(Settings.ACTION_SOUND_SETTINGS), "Sound settings open kar raha hoon.")
+        }
+        if (command.contains("location settings") || command.contains("gps settings") || command.contains("location kholo") || command.contains("gps kholo")) {
+            return launch(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS), "Location settings open kar raha hoon.")
+        }
+        if (command.contains("notification settings") || command.contains("notifications settings") || command.contains("notification kholo")) {
+            return launch(Intent(Settings.ACTION_NOTIFICATION_SETTINGS), "Notification settings open kar raha hoon.")
+        }
+        if (command.contains("app settings") || command.contains("applications settings") || command.contains("apps ki setting")) {
+            return launch(Intent(Settings.ACTION_APPLICATION_SETTINGS), "Installed apps settings open kar raha hoon.")
         }
         if (command.contains("open camera") || command.contains("camera kholo")) {
             return launch(Intent(MediaStore.ACTION_IMAGE_CAPTURE), "Camera open kar raha hoon.")
