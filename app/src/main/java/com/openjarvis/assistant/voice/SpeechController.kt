@@ -39,6 +39,8 @@ class SpeechController(context: Context) : RecognitionListener, TextToSpeech.OnI
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE, locale.toLanguageTag())
                 putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, locale.toLanguageTag())
+                putExtra(RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, false)
+                putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, appContext.packageName)
                 putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
                 putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
             }
@@ -103,7 +105,7 @@ class SpeechController(context: Context) : RecognitionListener, TextToSpeech.OnI
             .orEmpty()
         if (phrase.isNotBlank()) {
             onText?.invoke(phrase)
-            onStatus?.invoke("Speech captured. AI conversation engine is the next module.")
+            onStatus?.invoke("Speech recognized. Sending your message to Jarvis…")
         } else {
             onStatus?.invoke("No speech text was returned.")
         }
