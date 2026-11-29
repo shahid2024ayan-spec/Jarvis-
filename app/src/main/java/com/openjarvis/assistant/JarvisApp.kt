@@ -93,6 +93,13 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
                     .onSuccess { setupStatus = "Saved profile deleted: ${profile.name}" }
                     .onFailure { setupStatus = "Profile delete failed: ${it.message}" }
             },
+            onClearActiveProvider = {
+                secureSettings.clearProvider()
+                baseUrl = ""
+                apiKey = ""
+                model = ""
+                setupStatus = "Active provider credentials removed from encrypted storage."
+            },
             onTestProvider = {
                 setupStatus = "Testing provider connection..."
                 setupScope.launch {
@@ -246,6 +253,7 @@ private fun ProviderSetup(
     onSaveProfile: (String) -> Unit,
     onSelectProfile: (NamedProviderSettings) -> Unit,
     onDeleteProfile: (NamedProviderSettings) -> Unit,
+    onClearActiveProvider: () -> Unit,
     onTestProvider: () -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit
@@ -269,6 +277,7 @@ private fun ProviderSetup(
             OutlinedTextField(model, onModel, modifier = Modifier.fillMaxWidth(), label = { Text("Model ID") }, singleLine = true)
             Text(status, color = Color(0xFF8EDDB5), fontSize = 12.sp)
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Save active provider") }
+            OutlinedButton(onClick = onClearActiveProvider, enabled = apiKey.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Remove active API key") }
             Button(onClick = onTestProvider, enabled = baseUrl.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Test provider connection") }
             OutlinedTextField(profileName, { profileName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Profile name (e.g. OpenAI / Gemini)") }, singleLine = true)
             Button(onClick = { onSaveProfile(profileName.trim()); profileName = "" }, enabled = profileName.isNotBlank() && apiKey.isNotBlank() && baseUrl.isNotBlank() && model.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Save encrypted profile") }
