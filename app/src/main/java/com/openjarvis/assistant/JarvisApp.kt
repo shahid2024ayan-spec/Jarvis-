@@ -343,7 +343,7 @@ private fun ChatScreen(
         status = "Jarvis is thinking…"
         scope.launch {
             try {
-                val requestContext = listOf(messages.first()) + messages.drop(1).takeLast(30)
+                val requestContext = ChatContextBuilder.build(messages.toList())
                 val answer = client.complete(provider, requestContext)
                 messages.add(ChatMessage("assistant", answer))
                 persistHistory()
