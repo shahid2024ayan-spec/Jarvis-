@@ -5,17 +5,28 @@ package com.openjarvis.assistant.device
  * This does NOT implement background or always-on wake-word listening.
  */
 object WakePhraseNormalizer {
-    private val prefixes = listOf("hey jarvis", "okay jarvis", "ok jarvis", "jarvis", "hey jervis", "hello jarvis", "oye jarvis")
+    private val phrases = listOf(
+        "hey jarvis", "okay jarvis", "ok jarvis", "jarvis",
+        "hey jervis", "hello jarvis", "oye jarvis"
+    )
 
     fun normalize(input: String): String {
         var command = input.trim().lowercase()
             .replace(Regex("[,!?;]+"), " ")
             .replace(Regex("\\s+"), " ")
             .trim()
-        for (prefix in prefixes) {
-            if (command == prefix) return ""
-            if (command.startsWith("$prefix ")) {
-                command = command.removePrefix(prefix).trim()
+
+        // Recognition engines sometimes place the wake phrase at the end.
+        for (phrase in phrases) {
+            if (command == phrase) return ""
+            if (command.startsWith("$phrase ")) {
+                command = command.removePrefix(phrase).trim()
+                break
+            }
+        }
+        for (phrase in phrases) {
+            if (command.endsWith(" $phrase")) {
+                command = command.removeSuffix(" $phrase").trim()
                 break
             }
         }
