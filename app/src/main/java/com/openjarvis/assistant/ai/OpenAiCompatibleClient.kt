@@ -17,10 +17,15 @@ class OpenAiCompatibleClient {
         withContext(Dispatchers.IO) {
             require(settings.apiKey.isNotBlank()) { "API key is missing. Open AI Settings first." }
             require(settings.model.isNotBlank()) { "Model name is missing in AI Settings." }
-            require(settings.baseUrl.startsWith("https://") || settings.baseUrl.startsWith("http://")) {
-                "Provider URL must begin with http:// or https://"
+            val providerUrl = URL(settings.baseUrl.trim())
+            val localHttpHosts = setOf("localhost", "127.0.0.1")
+            require(
+                providerUrl.protocol.equals("https", ignoreCase = true) ||
+                    (providerUrl.protocol.equals("http", ignoreCase = true) &&
+                        providerUrl.host.lowercase() in localHttpHosts)
+            ) {
+                "Remote AI providers must use HTTPS to protect your API key. HTTP is allowed only for localhost."
             }
-
             val endpoint = settings.baseUrl.trimEnd('/').let {
                 if (it.endsWith("/chat/completions")) it else "$it/chat/completions"
             }
