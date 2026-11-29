@@ -44,6 +44,11 @@ class EncryptedSettings(context: Context) {
         }.getOrNull()
     }
 
+    /** Remove the active encrypted provider credential without touching saved named profiles. */
+    fun clearProvider() {
+        prefs.edit().remove("provider_blob").apply()
+    }
+
     /** Store named provider configurations inside the same encrypted Keystore envelope. */
     fun saveNamedProvider(name: String, provider: ProviderSettings) {
         val safeName = name.trim().take(48)
