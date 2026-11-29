@@ -485,6 +485,19 @@ private fun ChatScreen(
                     modifier = Modifier.padding(start = 5.dp)
                 ) { Text("🎙") }
             }
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 5.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = { speechController.stopListening(); status = "Voice input stopped." },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Stop listening") }
+                OutlinedButton(
+                    onClick = { speechController.stopSpeaking(); status = "Voice output stopped." },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Stop speaking") }
+            }
             Button(
                 onClick = { sendMessage(input) },
                 enabled = !busy && input.isNotBlank(),
