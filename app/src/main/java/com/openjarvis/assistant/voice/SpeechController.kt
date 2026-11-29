@@ -51,6 +51,18 @@ class SpeechController(context: Context) : RecognitionListener, TextToSpeech.OnI
         }
     }
 
+    /** Stop active recognition safely; the user can start a fresh listening session. */
+    fun stopListening() {
+        runCatching { recognizer?.cancel() }
+        onStatus?.invoke("Voice input stopped.")
+    }
+
+    /** Immediately stop queued or currently spoken assistant audio. */
+    fun stopSpeaking() {
+        runCatching { textToSpeech?.stop() }
+        onStatus?.invoke("Voice output stopped.")
+    }
+
     fun speak(text: String, locale: Locale = Locale("ur", "PK")) {
         val engine = textToSpeech
         if (engine == null || !ttsReady) {
