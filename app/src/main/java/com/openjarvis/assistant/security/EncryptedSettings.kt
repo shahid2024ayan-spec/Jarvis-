@@ -44,6 +44,45 @@ class EncryptedSettings(context: Context) {
         }.getOrNull()
     }
 
+    /** Store named provider configurations inside the same encrypted Keystore envelope. */
+    fun saveNamedProvider(name: String, provider: ProviderSettings) {
+        val safeName = name.trim().take(48)
+        require(safeName.isNotBlank()) { "Profile name cannot be empty." }
+        val profiles = loadProviderProfiles().filterNot { it.name.equals(safeName, ignoreCase = true) }.toMutableList()
+        profiles.add(NamedProviderSettings(safeName, provider))
+        val array = org.json.JSONArray()
+        profiles.takeLast(20).forEach { profile ->
+            array.put(JSONObject().put("name", profile.name)
+                .put("baseUrl", profile.provider.baseUrl)
+                .put("apiKey", profile.provider.apiKey)
+                .put("model", profile.provider.model))
+        }
+        val encrypted = encrypt(array.toString().toByteArray(Charsets.UTF_8))
+        prefs.edit().putString("provider_profiles_blob", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
+    }
+
+    fun loadProviderProfiles(): List<NamedProviderSettings> {
+        val blob = prefs.getString("provider_profiles_blob", null) ?: return emptyList()
+        return runCatching {
+            val array = org.json.JSONArray(String(decrypt(Base64.decode(blob, Base64.NO_WRAP)), Charsets.UTF_8))
+            (0 until array.length()).mapNotNull { i ->
+                val item = array.optJSONObject(i) ?: return@mapNotNull null
+                val name = item.optString("name").trim()
+                val base = item.optString("baseUrl").trim()
+                val key = item.optString("apiKey")
+                val model = item.optString("model").trim()
+                if (name.isBlank() || base.isBlank() || model.isBlank()) null
+                else NamedProviderSettings(name, ProviderSettings(base, key, model))
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun activateProviderProfile(name: String): Boolean {
+        val profile = loadProviderProfiles().firstOrNull { it.name.equals(name, ignoreCase = true) } ?: return false
+        saveProvider(profile.provider.baseUrl, profile.provider.apiKey, profile.provider.model)
+        return true
+    }
+
     /** Persist recent user/assistant turns encrypted with the same Keystore-backed key. */
     fun saveConversation(messages: List<StoredChatMessage>) {
         val array = org.json.JSONArray()
@@ -139,3 +178,5 @@ data class StoredChatMessage(
     val role: String,
     val content: String
 )
+
+data class NamedProviderSettings(val name: String, val provider: ProviderSettings)
