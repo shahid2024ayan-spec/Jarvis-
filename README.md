@@ -7,7 +7,7 @@ An Android-native personal assistant project built with Kotlin and Jetpack Compo
 - Compose dashboard, AI chat screen, provider configuration and voice-chat entry.
 - OpenAI-compatible Chat Completions client; endpoint, model ID and API key are configurable.
 - API credentials, recent conversation, and user-managed memory notes encrypted with an Android Keystore AES-GCM key.
-- Offline command router: date/time, battery, device/API information, Settings, Wi-Fi and Bluetooth settings, camera, Calendar, Calendar event form, browser, Maps search, and supported app launch shortcuts (YouTube, WhatsApp, Gmail, Chrome).
+- Offline command router: date/time, battery, device/API information, general and Wi-Fi/Bluetooth/display/sound/location/notification/installed-app settings, camera, Calendar, Calendar event form, browser, Maps search, and supported app launch shortcuts (YouTube, WhatsApp, Gmail, Chrome).
 - Personal task list with local persistence, completion/deletion actions, date/time reminder picker, scheduled Android alarm notifications, and reminder cancellation on task completion/deletion.
 - User-controlled clear-chat action removes the encrypted local conversation history and resets the visible chat session.
 - Chat memory commands: `remember: ...` / `yaad rakhna: ...` save user-approved notes encrypted; `forget: ...` / `bhool jao: ...` remove an exact matching note. Memory is user-controlled and can be cleared from the Memory screen.
