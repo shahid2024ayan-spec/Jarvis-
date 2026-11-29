@@ -77,6 +77,26 @@ class EncryptedSettings(context: Context) {
         }.getOrDefault(emptyList())
     }
 
+    fun deleteNamedProvider(name: String): Boolean {
+        val existing = loadProviderProfiles()
+        val remaining = existing.filterNot { it.name.equals(name, ignoreCase = true) }
+        if (remaining.size == existing.size) return false
+        if (remaining.isEmpty()) {
+            prefs.edit().remove("provider_profiles_blob").apply()
+        } else {
+            val array = org.json.JSONArray()
+            remaining.forEach { profile ->
+                array.put(JSONObject().put("name", profile.name)
+                    .put("baseUrl", profile.provider.baseUrl)
+                    .put("apiKey", profile.provider.apiKey)
+                    .put("model", profile.provider.model))
+            }
+            val encrypted = encrypt(array.toString().toByteArray(Charsets.UTF_8))
+            prefs.edit().putString("provider_profiles_blob", Base64.encodeToString(encrypted, Base64.NO_WRAP)).apply()
+        }
+        return true
+    }
+
     fun activateProviderProfile(name: String): Boolean {
         val profile = loadProviderProfiles().firstOrNull { it.name.equals(name, ignoreCase = true) } ?: return false
         saveProvider(profile.provider.baseUrl, profile.provider.apiKey, profile.provider.model)
