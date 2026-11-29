@@ -86,6 +86,11 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
                     .onSuccess { setupStatus = "Profile activated: ${profile.name}" }
                     .onFailure { setupStatus = "Activation failed: ${it.message}" }
             },
+            onDeleteProfile = { profile ->
+                runCatching { secureSettings.deleteNamedProvider(profile.name) }
+                    .onSuccess { setupStatus = "Saved profile deleted: ${profile.name}" }
+                    .onFailure { setupStatus = "Profile delete failed: ${it.message}" }
+            },
             onSave = {
                 if (baseUrl.isBlank() || apiKey.isBlank() || model.isBlank()) {
                     setupStatus = "Fill in the endpoint, API key and model name."
@@ -230,6 +235,7 @@ private fun ProviderSetup(
     profiles: List<NamedProviderSettings>,
     onSaveProfile: (String) -> Unit,
     onSelectProfile: (NamedProviderSettings) -> Unit,
+    onDeleteProfile: (NamedProviderSettings) -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -257,8 +263,11 @@ private fun ProviderSetup(
             if (profiles.isNotEmpty()) {
                 Text("SAVED PROVIDERS", color = Color(0xFF62D9FF), fontWeight = FontWeight.Bold)
                 profiles.forEach { profile ->
-                    Button(onClick = { onSelectProfile(profile) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("${profile.name} • ${profile.provider.model}")
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Button(onClick = { onSelectProfile(profile) }, modifier = Modifier.weight(1f)) {
+                            Text("${profile.name} • ${profile.provider.model}")
+                        }
+                        Button(onClick = { onDeleteProfile(profile) }) { Text("Delete") }
                     }
                 }
             }
