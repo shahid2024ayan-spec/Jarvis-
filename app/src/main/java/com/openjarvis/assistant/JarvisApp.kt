@@ -62,6 +62,8 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
     var apiKey by remember { mutableStateOf(saved?.apiKey.orEmpty()) }
     var model by remember { mutableStateOf(saved?.model ?: "gpt-4o-mini") }
     var setupStatus by remember { mutableStateOf("API credentials are encrypted on this device.") }
+    val providerTestClient = remember { OpenAiCompatibleClient() }
+    val setupScope = rememberCoroutineScope()
 
     when (page) {
         "settings" -> ProviderSetup(
@@ -90,6 +92,14 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
                 runCatching { secureSettings.deleteNamedProvider(profile.name) }
                     .onSuccess { setupStatus = "Saved profile deleted: ${profile.name}" }
                     .onFailure { setupStatus = "Profile delete failed: ${it.message}" }
+            },
+            onTestProvider = {
+                setupStatus = "Testing provider connection..."
+                setupScope.launch {
+                    runCatching { providerTestClient.complete(ProviderSettings(baseUrl, apiKey, model), listOf(ChatMessage("user", "Reply with exactly: Jarvis connection test successful"))) }
+                        .onSuccess { setupStatus = "Connection successful. Model replied: " + it.take(120) }
+                        .onFailure { setupStatus = "Connection test failed: " + (it.message ?: "Unknown error") }
+                }
             },
             onSave = {
                 if (baseUrl.isBlank() || apiKey.isBlank() || model.isBlank()) {
@@ -236,6 +246,7 @@ private fun ProviderSetup(
     onSaveProfile: (String) -> Unit,
     onSelectProfile: (NamedProviderSettings) -> Unit,
     onDeleteProfile: (NamedProviderSettings) -> Unit,
+    onTestProvider: () -> Unit,
     onSave: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -258,6 +269,7 @@ private fun ProviderSetup(
             OutlinedTextField(model, onModel, modifier = Modifier.fillMaxWidth(), label = { Text("Model ID") }, singleLine = true)
             Text(status, color = Color(0xFF8EDDB5), fontSize = 12.sp)
             Button(onClick = onSave, modifier = Modifier.fillMaxWidth()) { Text("Save active provider") }
+            Button(onClick = onTestProvider, enabled = baseUrl.isNotBlank() && apiKey.isNotBlank() && model.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Test provider connection") }
             OutlinedTextField(profileName, { profileName = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Profile name (e.g. OpenAI / Gemini)") }, singleLine = true)
             Button(onClick = { onSaveProfile(profileName.trim()); profileName = "" }, enabled = profileName.isNotBlank() && apiKey.isNotBlank() && baseUrl.isNotBlank() && model.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Save encrypted profile") }
             if (profiles.isNotEmpty()) {
