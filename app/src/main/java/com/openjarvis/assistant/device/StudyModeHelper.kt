@@ -9,7 +9,9 @@ object StudyModeHelper {
         val command = raw.trim().lowercase()
         if (command !in setOf(
                 "study mode", "study mode on", "parhai mode", "parhai mode on",
-                "study help", "exam mode", "exam prep", "study commands"
+                "study help", "exam mode", "exam prep", "study commands",
+                "study mode chalao", "parhai shuru", "parhai shuru karo",
+                "mujhe parhao", "revision mode"
             )
         ) return null
 
