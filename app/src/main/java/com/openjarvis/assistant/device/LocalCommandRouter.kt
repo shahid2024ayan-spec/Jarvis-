@@ -22,7 +22,7 @@ class LocalCommandRouter(private val context: Context) {
         val command = WakePhraseNormalizer.normalize(raw)
         if (command.isEmpty()) return null
 
-        StudyModeHelper.response(raw)?.let { return it }
+        StudyModeHelper.response(command)?.let { return it }
 
         if (command in setOf("help", "what can you do", "jarvis help", "madad", "jarvis kya kar sakta hai")) {
             return "Offline: time/waqt, date/tareekh, battery, phone info, settings, Wi-Fi/Bluetooth, display, sound, location and notification settings, camera, calendar/event form, browser, Maps search, YouTube, WhatsApp, Gmail. Sensitive actions always require your confirmation."
