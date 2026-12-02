@@ -7,7 +7,8 @@ package com.openjarvis.assistant.device
 object WakePhraseNormalizer {
     private val phrases = listOf(
         "hey jarvis", "okay jarvis", "ok jarvis", "jarvis",
-        "hey jervis", "hello jarvis", "oye jarvis"
+        "hey jervis", "hello jarvis", "oye jarvis", "suno jarvis",
+        "jarvis suno"
     )
 
     fun normalize(input: String): String {
@@ -16,7 +17,7 @@ object WakePhraseNormalizer {
             .replace(Regex("\\s+"), " ")
             .trim()
 
-        // Recognition engines sometimes place the wake phrase at the end.
+        // Speech engines may place the wake phrase before or after the command.
         for (phrase in phrases) {
             if (command == phrase) return ""
             if (command.startsWith("$phrase ")) {
@@ -30,6 +31,12 @@ object WakePhraseNormalizer {
                 break
             }
         }
+
+        // Common polite fillers can otherwise prevent an offline command match.
+        command = command
+            .replace(Regex("^(please|plz|zara)\\s+"), "")
+            .replace(Regex("\\s+(please|plz|zara)$"), "")
+            .trim()
         return command
     }
 }
