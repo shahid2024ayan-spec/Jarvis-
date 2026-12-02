@@ -70,11 +70,18 @@ fun TaskScreen(context: Context, onBack: () -> Unit) {
                         selected.set(Calendar.SECOND, 0)
                         selected.set(Calendar.MILLISECOND, 0)
                         val at = selected.timeInMillis
+                        val updated = tasks.map { if (it.id == task.id) it.copy(reminderAt = at) else it }
                         runCatching {
+                            // Persist first; only publish the alarm after the task update succeeds.
+                            store.save(updated)
                             TaskReminderScheduler.schedule(context, task.id, task.title, at)
-                            save(tasks.map { if (it.id == task.id) it.copy(reminderAt = at) else it })
+                            tasks = updated
                             status = "Reminder set for " + DateFormat.getDateTimeInstance().format(selected.time)
-                        }.onFailure { status = it.message ?: "Could not schedule reminder." }
+                        }.onFailure {
+                            TaskReminderScheduler.cancel(context, task.id)
+                            runCatching { store.save(tasks) }
+                            status = it.message ?: "Could not schedule reminder."
+                        }
                     },
                     selected.get(Calendar.HOUR_OF_DAY),
                     selected.get(Calendar.MINUTE),
