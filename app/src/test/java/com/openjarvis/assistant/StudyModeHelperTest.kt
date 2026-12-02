@@ -11,6 +11,8 @@ class StudyModeHelperTest {
         assertTrue(StudyModeHelper.response("Study mode")!!.contains("Study Mode"))
         assertTrue(StudyModeHelper.response("parhai mode on")!!.contains("Quiz me on"))
         assertTrue(StudyModeHelper.response("exam prep")!!.contains("revision notes"))
+        assertTrue(StudyModeHelper.response("parhai shuru karo")!!.contains("Study Mode"))
+        assertTrue(StudyModeHelper.response("mujhe parhao")!!.contains("study plan"))
     }
 
     @Test
