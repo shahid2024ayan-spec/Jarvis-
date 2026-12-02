@@ -2,7 +2,10 @@ package com.openjarvis.assistant
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,6 +20,8 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +32,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import java.text.DateFormat
 import java.util.Calendar
 
@@ -37,6 +43,11 @@ fun TaskScreen(context: Context, onBack: () -> Unit) {
     var title by remember { mutableStateOf("") }
     var detail by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Tasks are stored locally. Reminders appear as Android notifications.") }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        status = if (granted) "Reminder notifications enabled." else "Notification permission denied; reminders may not be visible."
+    }
+    val needsNotificationPermission = Build.VERSION.SDK_INT >= 33 &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
 
     fun save(next: List<JarvisTask>) {
         runCatching { store.save(next); tasks = next; status = "Saved" }
@@ -81,6 +92,11 @@ fun TaskScreen(context: Context, onBack: () -> Unit) {
             Text("JARVIS TASKS", color = Color(0xFF62D9FF), fontWeight = FontWeight.Bold)
             Text("Personal task manager", color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.Bold)
             Text(status, color = Color(0xFF9EACC0), fontSize = 12.sp)
+            if (needsNotificationPermission) {
+                Button(onClick = { notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Enable reminder notifications")
+                }
+            }
             OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), label = { Text("Task title") }, singleLine = true)
             OutlinedTextField(detail, { detail = it }, Modifier.fillMaxWidth(), label = { Text("Details (optional)") }, maxLines = 2)
             Button(onClick = {
