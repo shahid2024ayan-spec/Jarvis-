@@ -102,7 +102,7 @@ fun TaskScreen(context: Context, onBack: () -> Unit) {
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Button(onClick = {
                                     if (!task.done) TaskReminderScheduler.cancel(context, task.id)
-                                    save(tasks.map { if (it.id == task.id) it.copy(done = !it.done, reminderAt = if (!it.done) null else it.reminderAt) else it })
+                                    save(tasks.map { if (it.id == task.id) it.copy(done = !it.done, reminderAt = null) else it })
                                 }) { Text(if (task.done) "Reopen" else "Complete") }
                                 Button(onClick = { chooseReminder(task) }, enabled = !task.done) { Text("Reminder") }
                                 Button(onClick = {
