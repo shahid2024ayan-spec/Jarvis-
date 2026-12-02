@@ -9,7 +9,7 @@ object WakePhraseNormalizer {
         "hey jarvis", "okay jarvis", "ok jarvis", "jarvis",
         "hey jervis", "hello jarvis", "oye jarvis", "suno jarvis",
         "jarvis suno"
-    )
+    ).sortedByDescending { it.length }
 
     fun normalize(input: String): String {
         var command = input.trim().lowercase()
