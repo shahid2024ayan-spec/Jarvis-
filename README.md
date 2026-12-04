@@ -19,6 +19,7 @@ An Android-native personal assistant project built with Kotlin and Jetpack Compo
 - Optional Termux RUN_COMMAND bridge. The user explicitly enters and starts each command; Termux permissions and `allow-external-apps=true` are required. Jarvis does not silently run scripts or read Termux files.
 - Local llama.cpp endpoint preset (`http://127.0.0.1:8080/v1`) for users who install llama.cpp and a compatible GGUF model in Termux. The app does not bundle the model; offline chat works only while the local server is running and a compatible model has been installed.
 - Optional Android biometric/device-credential lock at app launch. Android owns the biometric prompt; Jarvis does not store biometric templates. Current implementation does not yet re-lock on every background/foreground transition.
+- User-created custom skills map a phrase/name to an existing supported local Jarvis command. Each skill is run manually from its screen after a confirmation dialog; arbitrary shell execution is not allowed by this module.
 - GitHub Actions Android CI runs unit tests and assembles a debug APK artifact.
 
 
