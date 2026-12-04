@@ -23,6 +23,10 @@ object DailyBriefingFormatter {
             append("Battery: ${if (batteryPercent in 0..100) "$batteryPercent%" else "unavailable"}")
             append(if (charging) " (charging)." else ".")
             append("\nTasks: ${pending.size} pending, ${tasks.count { it.done }} completed.")
+            if (pending.isNotEmpty()) {
+                append("\nPending tasks:")
+                pending.take(5).forEach { append("\n• ${it.title}") }
+            }
             if (overdue.isNotEmpty()) {
                 append("\nOverdue reminders:")
                 overdue.take(5).forEach { append("\n• ${it.title}") }
