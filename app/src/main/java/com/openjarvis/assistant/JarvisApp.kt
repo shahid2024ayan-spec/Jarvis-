@@ -2,6 +2,10 @@ package com.openjarvis.assistant
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.Settings
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -139,7 +143,15 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
             onTasks = { page = "tasks" },
             onNotifications = { page = "notifications" },
             onOcr = { page = "ocr" },
-            onPdf = { page = "pdf" }
+            onPdf = { page = "pdf" },
+            onFloating = {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
+                    context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
+                } else {
+                    ContextCompat.startForegroundService(context, Intent(context, FloatingAssistantService::class.java))
+                }
+            },
+            onStopFloating = { context.stopService(Intent(context, FloatingAssistantService::class.java)) }
         )
     }
 }
@@ -191,7 +203,7 @@ private fun MemoryScreen(settings: EncryptedSettings, onBack: () -> Unit) {
 }
 
 @Composable
-private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -> Unit, onMemory: () -> Unit, onTasks: () -> Unit, onNotifications: () -> Unit, onOcr: () -> Unit, onPdf: () -> Unit) {
+private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -> Unit, onMemory: () -> Unit, onTasks: () -> Unit, onNotifications: () -> Unit, onOcr: () -> Unit, onPdf: () -> Unit, onFloating: () -> Unit, onStopFloating: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080D18)) {
         Column(
             modifier = Modifier.fillMaxSize().padding(22.dp),
@@ -227,6 +239,8 @@ private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -
             Button(onClick = onNotifications, modifier = Modifier.fillMaxWidth()) { Text("Notification Intelligence") }
             Button(onClick = onOcr, modifier = Modifier.fillMaxWidth()) { Text("Image Text Scanner (OCR)") }
             Button(onClick = onPdf, modifier = Modifier.fillMaxWidth()) { Text("PDF Document Reader") }
+            Button(onClick = onFloating, modifier = Modifier.fillMaxWidth()) { Text("Enable Floating Jarvis (overlay permission)") }
+            OutlinedButton(onClick = onStopFloating, modifier = Modifier.fillMaxWidth()) { Text("Stop Floating Jarvis") }
             Button(onClick = onSettings, modifier = Modifier.fillMaxWidth()) { Text("AI Provider Settings") }
             Text("Open Jarvis • Foundation", modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF61738B), fontSize = 11.sp)
         }
