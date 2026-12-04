@@ -144,6 +144,7 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
         "ocr" -> OcrScreen(context = context, onBack = { page = "home" })
         "pdf" -> PdfReaderScreen(context = context, onBack = { page = "home" })
         "termux" -> TermuxBridgeScreen(context = context, onBack = { page = "home" })
+        "security" -> SecurityScreen(context = context, onBack = { page = "home" })
         else -> HomeScreen(
             onChat = { page = "chat" },
             onSettings = { page = "settings" },
@@ -154,6 +155,7 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
             onOcr = { page = "ocr" },
             onPdf = { page = "pdf" },
             onTermux = { page = "termux" },
+            onSecurity = { page = "security" },
             onFloating = {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(context)) {
                     context.startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")))
@@ -213,7 +215,7 @@ private fun MemoryScreen(settings: EncryptedSettings, onBack: () -> Unit) {
 }
 
 @Composable
-private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -> Unit, onMemory: () -> Unit, onTasks: () -> Unit, onNotifications: () -> Unit, onOcr: () -> Unit, onPdf: () -> Unit, onTermux: () -> Unit, onFloating: () -> Unit, onStopFloating: () -> Unit) {
+private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -> Unit, onMemory: () -> Unit, onTasks: () -> Unit, onNotifications: () -> Unit, onOcr: () -> Unit, onPdf: () -> Unit, onTermux: () -> Unit, onSecurity: () -> Unit, onFloating: () -> Unit, onStopFloating: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080D18)) {
         Column(
             modifier = Modifier.fillMaxSize().padding(22.dp),
@@ -250,6 +252,7 @@ private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -
             Button(onClick = onOcr, modifier = Modifier.fillMaxWidth()) { Text("Image Text Scanner (OCR)") }
             Button(onClick = onPdf, modifier = Modifier.fillMaxWidth()) { Text("PDF Document Reader") }
             Button(onClick = onTermux, modifier = Modifier.fillMaxWidth()) { Text("Termux / Python / Node.js Bridge") }
+            Button(onClick = onSecurity, modifier = Modifier.fillMaxWidth()) { Text("Biometric Security") }
             Button(onClick = onFloating, modifier = Modifier.fillMaxWidth()) { Text("Enable Floating Jarvis (overlay permission)") }
             OutlinedButton(onClick = onStopFloating, modifier = Modifier.fillMaxWidth()) { Text("Stop Floating Jarvis") }
             Button(onClick = onSettings, modifier = Modifier.fillMaxWidth()) { Text("AI Provider Settings") }
