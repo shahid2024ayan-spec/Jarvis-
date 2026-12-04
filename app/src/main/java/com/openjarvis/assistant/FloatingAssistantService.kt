@@ -20,7 +20,7 @@ import kotlin.math.abs
 
 /**
  * User-started floating shortcut. The microphone is not accessed by this service.
- * Long-press the bubble to stop it.
+ * Use the persistent notification Stop action to remove the bubble.
  */
 class FloatingAssistantService : Service() {
     private var windowManager: WindowManager? = null
@@ -67,7 +67,7 @@ class FloatingAssistantService : Service() {
                 setStroke(3, 0xFF62D9FF.toInt())
             }
             elevation = 12f
-            contentDescription = "Open Jarvis. Long press to close floating assistant."
+            contentDescription = "Open Jarvis floating assistant."
         }
         val type = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
             else WindowManager.LayoutParams.TYPE_PHONE
