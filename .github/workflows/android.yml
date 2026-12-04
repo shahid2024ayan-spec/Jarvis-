@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -42,9 +42,20 @@ jobs:
           name: open-jarvis-lint-report
           path: app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
-      - name: Upload debug APK
+
+      - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: open-jarvis-debug
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Release
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: jarvis-build-${{ github.run_number }}
+          name: Jarvis Android build ${{ github.run_number }}
+          prerelease: true
+          generate_release_notes: true
+          files: app/build/outputs/apk/debug/*.apk
