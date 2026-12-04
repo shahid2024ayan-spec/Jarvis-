@@ -17,6 +17,7 @@ class MainActivity : FragmentActivity() {
     private var unlocked by mutableStateOf(false)
     private val lockPrefs by lazy { getSharedPreferences("jarvis_security", MODE_PRIVATE) }
     private val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+    private var hasEnteredForeground = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,11 +32,27 @@ class MainActivity : FragmentActivity() {
         if (!unlocked) authenticate()
     }
 
+    override fun onStart() {
+        super.onStart()
+        if (hasEnteredForeground && lockPrefs.getBoolean("biometric_lock_enabled", false)) {
+            unlocked = false
+            authenticate()
+        }
+        hasEnteredForeground = true
+    }
+
+    override fun onStop() {
+        if (lockPrefs.getBoolean("biometric_lock_enabled", false)) unlocked = false
+        super.onStop()
+    }
+
     private fun authenticate() {
         if (BiometricManager.from(this).canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) return
         val prompt = BiometricPrompt(this, ContextCompat.getMainExecutor(this),
             object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { unlocked = true }
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    unlocked = true
+                }
             })
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle("Unlock Open Jarvis")
