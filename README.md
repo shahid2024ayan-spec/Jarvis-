@@ -32,6 +32,8 @@ The following are **not yet implemented as production-ready modules**: always-on
 
 These require separate implementation, permission UX, device testing, and feature-specific verification. A dashboard button or roadmap item is not evidence that a feature works.
 
+- Pending task reminders are restored after a normal device reboot from unfinished tasks stored locally. Past-due and completed tasks are not rescheduled. Android may still delay inexact alarms to protect battery life.
+
 ## Build
 
 GitHub Actions workflow: `.github/workflows/android.yml`
