@@ -1,6 +1,8 @@
 package com.openjarvis.assistant
 
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -16,6 +18,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +34,7 @@ import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 
 @Composable
 fun OcrScreen(context: Context, onBack: () -> Unit) {
+    val appContext = LocalContext.current
     var extracted by remember { mutableStateOf("Choose an image to extract printed text. Processing happens on-device.") }
     var status by remember { mutableStateOf("Ready") }
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
@@ -68,6 +72,13 @@ fun OcrScreen(context: Context, onBack: () -> Unit) {
             }
             Text("Extracted text", color = Color(0xFF62D9FF), fontWeight = FontWeight.SemiBold)
             Text(extracted, color = Color.White, modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()))
+            OutlinedButton(onClick = {
+                if (extracted.isNotBlank()) {
+                    val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Jarvis OCR text", extracted))
+                    status = "Extracted text copied to clipboard."
+                }
+            }, enabled = extracted.isNotBlank(), modifier = Modifier.fillMaxWidth()) { Text("Copy extracted text") }
             OutlinedButton(onClick = { extracted = ""; status = "Text cleared." }, modifier = Modifier.fillMaxWidth()) {
                 Text("Clear result")
             }
