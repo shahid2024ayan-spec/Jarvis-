@@ -9,6 +9,7 @@ import android.os.Build
 import android.provider.CalendarContract
 import android.provider.MediaStore
 import android.provider.Settings
+import com.openjarvis.assistant.TaskStore
 import java.text.DateFormat
 import java.util.Date
 
@@ -25,7 +26,34 @@ class LocalCommandRouter(private val context: Context) {
         StudyModeHelper.response(command)?.let { return it }
 
         if (command in setOf("help", "what can you do", "jarvis help", "madad", "jarvis kya kar sakta hai")) {
-            return "Offline: time/waqt, date/tareekh, battery, phone info, settings, Wi-Fi/Bluetooth, display, sound, location and notification settings, camera, calendar/event form, browser, Maps search, YouTube, WhatsApp, Gmail. Sensitive actions always require your confirmation."
+            return "Offline: time/date, battery, phone info, daily briefing, web search, settings, Wi-Fi/Bluetooth, display, sound, location and notification settings, camera, calendar/event form, Maps search and supported app launch. Sensitive actions always require your confirmation."
+        }
+        if (command in setOf("daily briefing", "morning briefing", "brief me", "aaj ka briefing", "meri briefing", "aaj ka haal")) {
+            val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            val percent = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            val status = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+            val charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL
+            val tasks = TaskStore(context).load()
+            return DailyBriefingFormatter.format(
+                date = DateFormat.getDateInstance(DateFormat.FULL).format(Date()),
+                time = DateFormat.getTimeInstance(DateFormat.SHORT).format(Date()),
+                batteryPercent = percent,
+                charging = charging,
+                tasks = tasks,
+                nowMillis = System.currentTimeMillis()
+            )
+        }
+        val webQuery = when {
+            command.startsWith("search web ") -> command.removePrefix("search web ").trim()
+            command.startsWith("web search ") -> command.removePrefix("web search ").trim()
+            command.startsWith("google ") -> command.removePrefix("google ").trim()
+            command.startsWith("internet par search ") -> command.removePrefix("internet par search ").trim()
+            command.startsWith("search karo ") -> command.removePrefix("search karo ").trim()
+            else -> ""
+        }
+        if (webQuery.isNotBlank()) {
+            val uri = Uri.parse("https://www.google.com/search?q=" + Uri.encode(webQuery))
+            return launch(Intent(Intent.ACTION_VIEW, uri), "Browser mein web search khol raha hoon: $webQuery")
         }
         if (command.contains("battery") || command.contains("charge") || command.contains("charging")) {
             val battery = context.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
