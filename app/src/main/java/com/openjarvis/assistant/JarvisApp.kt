@@ -122,6 +122,14 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
                         .onFailure { setupStatus = "Could not save settings: ${it.message}" }
                 }
             },
+            onUseLocalEndpoint = {
+                baseUrl = "http://127.0.0.1:8080/v1"
+                apiKey = "local"
+                model = "local-model"
+                runCatching { secureSettings.saveProvider(baseUrl, apiKey, model) }
+                    .onSuccess { setupStatus = "Local llama.cpp endpoint saved. Start llama-server in Termux before chatting." }
+                    .onFailure { setupStatus = "Could not save local endpoint: ${it.message}" }
+            },
             onBack = { page = "home" }
         )
         "chat" -> ChatScreen(
@@ -280,6 +288,7 @@ private fun ProviderSetup(
     onClearActiveProvider: () -> Unit,
     onTestProvider: () -> Unit,
     onSave: () -> Unit,
+    onUseLocalEndpoint: () -> Unit,
     onBack: () -> Unit
 ) {
     var profileName by remember { mutableStateOf("") }
@@ -291,6 +300,8 @@ private fun ProviderSetup(
             Text("AI PROVIDER", color = Color(0xFF62D9FF), fontSize = 13.sp, fontWeight = FontWeight.Bold)
             Text("Connect your model", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text("Works with providers exposing the OpenAI Chat Completions API. API key stays encrypted locally.", color = Color(0xFFB8C7D9), fontSize = 13.sp)
+            OutlinedButton(onClick = onUseLocalEndpoint, modifier = Modifier.fillMaxWidth()) { Text("Configure local llama.cpp endpoint") }
+            Text("Offline setup: install llama.cpp in Termux, place a small GGUF model in your home folder, then run: llama-server -m ~/model.gguf --host 127.0.0.1 --port 8080 -c 2048. This phone needs a small quantized model; model download and first setup are manual. Keep the server running while chatting.", color = Color(0xFF91A3B9), fontSize = 12.sp)
             OutlinedTextField(baseUrl, onBaseUrl, modifier = Modifier.fillMaxWidth(), label = { Text("API Base URL") }, singleLine = true)
             OutlinedTextField(
                 apiKey, onApiKey, modifier = Modifier.fillMaxWidth(),
