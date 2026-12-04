@@ -1,7 +1,7 @@
 package com.openjarvis.assistant
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -12,7 +12,7 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import com.openjarvis.assistant.voice.SpeechController
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
     private lateinit var speechController: SpeechController
     private var unlocked by mutableStateOf(false)
     private val lockPrefs by lazy { getSharedPreferences("jarvis_security", MODE_PRIVATE) }
