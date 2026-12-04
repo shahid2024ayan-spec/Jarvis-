@@ -1,5 +1,7 @@
 package com.openjarvis.assistant
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
@@ -29,24 +31,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.google.mlkit.vision.common.InputImage
+import com.google.mlkit.vision.text.TextRecognition
+import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
 fun PdfReaderScreen(context: Context, onBack: () -> Unit) {
+    val appContext = LocalContext.current
     var selectedUri by remember { mutableStateOf<Uri?>(null) }
     var pageIndex by remember { mutableStateOf(0) }
     var pageCount by remember { mutableStateOf(0) }
     var pageBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var extractedText by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("Choose a PDF stored on your phone.") }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         selectedUri = uri
         pageIndex = 0
         pageCount = 0
         pageBitmap = null
+        extractedText = ""
         status = if (uri == null) "No PDF selected." else "Opening PDF…"
     }
 
@@ -77,6 +86,7 @@ fun PdfReaderScreen(context: Context, onBack: () -> Unit) {
         result.onSuccess { (bitmap, count, message) ->
             pageBitmap = bitmap
             pageCount = count
+            extractedText = ""
             status = message
         }.onFailure {
             pageBitmap = null
@@ -90,7 +100,7 @@ fun PdfReaderScreen(context: Context, onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text("JARVIS DOCUMENTS", color = Color(0xFF62D9FF), fontWeight = FontWeight.Bold)
-            Text("PDF reader", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("PDF reader + text extraction", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Text(status, color = Color(0xFF9EACC0), fontSize = 12.sp)
             Button(onClick = { picker.launch(arrayOf("application/pdf")) }, modifier = Modifier.fillMaxWidth()) {
                 Text(if (selectedUri == null) "Choose PDF" else "Open another PDF")
@@ -121,6 +131,36 @@ fun PdfReaderScreen(context: Context, onBack: () -> Unit) {
                         modifier = Modifier.weight(1f)
                     ) { Text("Next") }
                 }
+                Button(
+                    onClick = {
+                        val bitmap = pageBitmap
+                        if (bitmap != null) {
+                            status = "Extracting printed text from this page…"
+                            val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+                            recognizer.process(InputImage.fromBitmap(bitmap, 0))
+                                .addOnSuccessListener { result ->
+                                    extractedText = result.text.ifBlank { "No readable printed text found on this page." }
+                                    status = "Page text extraction complete."
+                                    recognizer.close()
+                                }
+                                .addOnFailureListener { error ->
+                                    status = "Text extraction failed: ${error.localizedMessage ?: "unknown error"}"
+                                    recognizer.close()
+                                }
+                        }
+                    },
+                    enabled = pageBitmap != null,
+                    modifier = Modifier.fillMaxWidth()
+                ) { Text("Extract text from this page") }
+            }
+            if (extractedText.isNotBlank()) {
+                Text("Extracted page text", color = Color(0xFF62D9FF), fontWeight = FontWeight.SemiBold)
+                Text(extractedText, color = Color.White, modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()))
+                OutlinedButton(onClick = {
+                    val clipboard = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Jarvis PDF page text", extractedText))
+                    status = "Extracted text copied to clipboard."
+                }, modifier = Modifier.fillMaxWidth()) { Text("Copy extracted text") }
             }
             Button(onClick = onBack, modifier = Modifier.fillMaxWidth()) { Text("Back to Jarvis") }
         }
