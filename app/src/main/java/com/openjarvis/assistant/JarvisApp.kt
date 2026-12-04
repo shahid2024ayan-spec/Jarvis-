@@ -130,6 +130,7 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
         "tasks" -> TaskScreen(context = context, onBack = { page = "home" })
         "notifications" -> NotificationIntelligenceScreen(context = context, onBack = { page = "home" })
         "ocr" -> OcrScreen(context = context, onBack = { page = "home" })
+        "pdf" -> PdfReaderScreen(context = context, onBack = { page = "home" })
         else -> HomeScreen(
             onChat = { page = "chat" },
             onSettings = { page = "settings" },
@@ -137,7 +138,8 @@ fun JarvisApp(speechController: SpeechController, context: Context) {
             onMemory = { page = "memory" },
             onTasks = { page = "tasks" },
             onNotifications = { page = "notifications" },
-            onOcr = { page = "ocr" }
+            onOcr = { page = "ocr" },
+            onPdf = { page = "pdf" }
         )
     }
 }
@@ -189,7 +191,7 @@ private fun MemoryScreen(settings: EncryptedSettings, onBack: () -> Unit) {
 }
 
 @Composable
-private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -> Unit, onMemory: () -> Unit, onTasks: () -> Unit, onNotifications: () -> Unit, onOcr: () -> Unit) {
+private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -> Unit, onMemory: () -> Unit, onTasks: () -> Unit, onNotifications: () -> Unit, onOcr: () -> Unit, onPdf: () -> Unit) {
     Surface(modifier = Modifier.fillMaxSize(), color = Color(0xFF080D18)) {
         Column(
             modifier = Modifier.fillMaxSize().padding(22.dp),
@@ -224,6 +226,7 @@ private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -
             Button(onClick = onTasks, modifier = Modifier.fillMaxWidth()) { Text("Personal Task Manager") }
             Button(onClick = onNotifications, modifier = Modifier.fillMaxWidth()) { Text("Notification Intelligence") }
             Button(onClick = onOcr, modifier = Modifier.fillMaxWidth()) { Text("Image Text Scanner (OCR)") }
+            Button(onClick = onPdf, modifier = Modifier.fillMaxWidth()) { Text("PDF Document Reader") }
             Button(onClick = onSettings, modifier = Modifier.fillMaxWidth()) { Text("AI Provider Settings") }
             Text("Open Jarvis • Foundation", modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF61738B), fontSize = 11.sp)
         }
