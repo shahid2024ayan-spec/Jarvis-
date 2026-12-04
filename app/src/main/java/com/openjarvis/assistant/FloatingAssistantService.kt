@@ -54,7 +54,15 @@ class FloatingAssistantService : Service() {
         showBubble()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {\n        if (intent?.action == ACTION_STOP) {\n            stopSelf()\n            return START_NOT_STICKY\n        }\n        return START_STICKY\n    }\n\n    private fun showBubble() {
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_STICKY
+    }
+
+    private fun showBubble() {
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
         val view = TextView(this).apply {
             text = "J"
