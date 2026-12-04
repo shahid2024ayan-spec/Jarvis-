@@ -243,8 +243,8 @@ private fun HomeScreen(onChat: () -> Unit, onSettings: () -> Unit, onVoice: () -
             Text("YOUR MODULES", color = Color(0xFF8EA6C2), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             HomeFeature("AI Chat", "Connect an OpenAI-compatible model")
             HomeFeature("Secure settings", "Provider key encrypted with Android Keystore")
-            HomeFeature("Voice foundation", "Android speech recognition and speech output")
-            HomeFeature("Next modules", "Wake word, memory, screen vision and automation")
+            HomeFeature("Voice foundation", "Manual Urdu speech recognition and speech output; always-on wake engine is still pending")
+            HomeFeature("Privacy & security", "Encrypted memory, Android biometric launch lock and permission-controlled modules")
             Spacer(modifier = Modifier.weight(1f))
             Button(onClick = onMemory, modifier = Modifier.fillMaxWidth()) { Text("Private Memory & Notes") }
             Button(onClick = onTasks, modifier = Modifier.fillMaxWidth()) { Text("Personal Task Manager") }
